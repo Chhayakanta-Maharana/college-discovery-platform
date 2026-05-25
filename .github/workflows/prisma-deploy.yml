@@ -1,0 +1,51 @@
+name: Run Prisma Migrations & Seed (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Run seed script after migrations (true/false)'
+        required: false
+        default: 'false'
+
+jobs:
+  prisma-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./backend
+
+      - name: Print env (sanitized)
+        run: |
+          echo "Using DATABASE_URL from secrets"
+          echo "JWT_SECRET set: ${JWT_SECRET:+yes}"
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        working-directory: ./backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Apply Prisma Migrations
+        run: npx prisma migrate deploy --schema=./prisma/schema.prisma
+        working-directory: ./backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Seed database (optional)
+        if: ${{ github.event.inputs.seed == 'true' }}
+        run: node seed.js
+        working-directory: ./backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
