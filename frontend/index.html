@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>collegeView — Discover 40,000+ Indian Colleges</title>
+    <meta name="description" content="collegeView is India's premier college discovery platform. Search, compare, and shortlist from 40,000+ colleges with real fees, placement data, ratings and more." />
+    <!-- Force light mode before React renders to avoid dark flash -->
+    <script>
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
