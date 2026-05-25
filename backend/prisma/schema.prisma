@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model colleges {
+  id              Int              @id @default(autoincrement())
+  csv_id          Int?
+  name            String           @db.VarChar(255)
+  location        String           @db.VarChar(255)
+  state           String?          @db.VarChar(100)
+  city            String?          @db.VarChar(100)
+  district        String?          @db.VarChar(100)
+  pin_code        String?          @db.VarChar(20)
+  rating          Decimal?         @default(4.0) @db.Decimal(3, 1)
+  fees            Int
+  avg_package     Decimal?         @db.Decimal(6, 2)
+  highest_package Decimal?         @db.Decimal(6, 2)
+  description     String?
+  image_url       String?
+  website         String?
+  established     Int?
+  ownership       String           @db.VarChar(50)
+  stream          String           @db.VarChar(50)
+  courses         courses[]
+  reviews         reviews[]
+  saved_colleges  saved_colleges[]
+
+  @@index([ownership], map: "idx_colleges_ownership")
+  @@index([state], map: "idx_colleges_state")
+  @@index([stream], map: "idx_colleges_stream")
+}
+
+model courses {
+  id              Int       @id @default(autoincrement())
+  college_id      Int?
+  name            String    @db.VarChar(255)
+  branch          String    @db.VarChar(255)
+  duration        String    @db.VarChar(50)
+  fees            Int
+  avg_package     Decimal?  @db.Decimal(6, 2)
+  highest_package Decimal?  @db.Decimal(6, 2)
+  colleges        colleges? @relation(fields: [college_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([branch], map: "idx_courses_branch")
+  @@index([college_id], map: "idx_courses_college_id")
+}
+
+model reviews {
+  id         Int       @id @default(autoincrement())
+  college_id Int?
+  user_name  String    @db.VarChar(255)
+  rating     Decimal   @db.Decimal(2, 1)
+  comment    String
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  colleges   colleges? @relation(fields: [college_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model saved_colleges {
+  id         Int       @id @default(autoincrement())
+  user_id    Int?
+  college_id Int?
+  saved_at   DateTime? @default(now()) @db.Timestamp(6)
+  colleges   colleges? @relation(fields: [college_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, college_id])
+}
+
+model users {
+  id             Int              @id @default(autoincrement())
+  name           String           @db.VarChar(255)
+  email          String           @unique @db.VarChar(255)
+  password       String           @db.VarChar(255)
+  created_at     DateTime?        @default(now()) @db.Timestamp(6)
+  saved_colleges saved_colleges[]
+}
