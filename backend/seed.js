@@ -152,13 +152,16 @@ async function seed() {
         .on('error', reject);
     });
 
-    console.log(`Read ${rows.length} rows from CSV. Inserting colleges...`);
+    // Limit to first 150 rows to speed up remote cloud database insertion
+    const limit = 150;
+    const slicedRows = rows.slice(0, limit);
+    console.log(`Read ${rows.length} rows from CSV. Slicing to first ${slicedRows.length} colleges for fast seeding...`);
 
     let inserted = 0;
-    const BATCH = 500;
+    const BATCH = 50;
 
-    for (let i = 0; i < rows.length; i += BATCH) {
-      const batch = rows.slice(i, i + BATCH);
+    for (let i = 0; i < slicedRows.length; i += BATCH) {
+      const batch = slicedRows.slice(i, i + BATCH);
 
       for (const row of batch) {
         const {
@@ -252,13 +255,13 @@ async function seed() {
         }
       }
 
-      console.log(`Inserted ${Math.min(i + BATCH, rows.length)} / ${rows.length} colleges...`);
+      console.log(`Inserted ${Math.min(i + BATCH, slicedRows.length)} / ${slicedRows.length} colleges...`);
     }
 
     console.log(`\n✅ Done! Inserted ${inserted} colleges into the database.`);
     process.exit(0);
   } catch (err) {
-    console.error('Seed error:', err.message);
+    console.error('Seed error:', err);
     process.exit(1);
   }
 }

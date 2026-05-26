@@ -132,7 +132,7 @@ async function seedPremium() {
     console.log(`\nDone! Inserted ${inserted} premium colleges (IITs, IIMs, NITs).`);
     process.exit(0);
   } catch (err) {
-    console.error('Error:', err.message);
+    console.error('Error:', err);
     process.exit(1);
   }
 }
